@@ -12,15 +12,13 @@ kind: ClusterRole
 metadata: {name: tenant-developer}
 rules:
   - apiGroups: [""]
-    resources: [pods, services, configmaps, persistentvolumeclaims, serviceaccounts]
+    resources: [pods, configmaps, persistentvolumeclaims, serviceaccounts]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [""]
     resources: [pods/log]
     verbs: [get]
-  # exec and port-forward: kubectl 1.37 first tries a WebSocket upgrade, which is authorized with
-  # the verb "get", then falls back to SPDY ("create") - grant both (who-did-what.log, carol)
   - apiGroups: [""]
-    resources: [pods/exec, pods/portforward]
+    resources: [pods/portforward]
     verbs: [get, create]
   - apiGroups: [apps]
     resources: [deployments, statefulsets]
@@ -42,7 +40,7 @@ rules:
     verbs: [get, list, watch, create, update, patch, delete]
   # read-only: the guard rails the platform sets for the namespace, and who has access to it
   - apiGroups: [""]
-    resources: [events, endpoints, resourcequotas, limitranges]
+    resources: [services, events, endpoints, resourcequotas, limitranges]
     verbs: [get, list, watch]
   - apiGroups: [networking.k8s.io]
     resources: [networkpolicies]
@@ -97,8 +95,17 @@ rules:
   - apiGroups: [rbac.authorization.k8s.io]
     resources: [roles, rolebindings, clusterroles, clusterrolebindings]
     verbs: [get, list, watch]
-  - apiGroups: [storage.k8s.io, scheduling.k8s.io, apiextensions.k8s.io, admissionregistration.k8s.io]
-    resources: ["*"]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses, csidrivers, csinodes, volumeattachments]
+    verbs: [get, list, watch]
+  - apiGroups: [scheduling.k8s.io]
+    resources: [priorityclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [get, list, watch]
+  - apiGroups: [admissionregistration.k8s.io]
+    resources: [mutatingwebhookconfigurations, validatingwebhookconfigurations, validatingadmissionpolicies, validatingadmissionpolicybindings]
     verbs: [get, list, watch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -108,9 +115,6 @@ rules:
   - apiGroups: [""]
     resources: [pods]
     verbs: [delete]
-  - apiGroups: [""]
-    resources: [pods/exec]
-    verbs: [get, create]
   - apiGroups: [""]
     resources: [pods/eviction]
     verbs: [create]
@@ -125,9 +129,6 @@ rules:
     verbs: [update, patch]
   - apiGroups: [""]
     resources: [resourcequotas, limitranges]
-    verbs: [create, update, patch, delete]
-  - apiGroups: [networking.k8s.io]
-    resources: [networkpolicies]
     verbs: [create, update, patch, delete]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

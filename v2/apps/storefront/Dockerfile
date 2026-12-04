@@ -4,7 +4,7 @@
 # Stages: deps -> test (lint + unit tests, also used by CI) -> runtime.
 
 # python:3.13-slim, multi-arch index digest (same base as volume 1, chapter 5)
-ARG PYTHON_IMAGE=python:3.13-slim@sha256:09a17cad02668ae61ece136b4fd36ac3849e14f670ebedb637ea3e15580525bc
+ARG PYTHON_IMAGE=python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 FROM ${PYTHON_IMAGE} AS deps
 WORKDIR /build
@@ -33,6 +33,10 @@ LABEL org.opencontainers.image.title="storefront" \
       org.opencontainers.image.revision="${GIT_SHA}"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
     APP_VERSION=${APP_VERSION} GIT_SHA=${GIT_SHA}
+RUN apt-get update \
+ && apt-get install --yes --no-install-recommends --only-upgrade \
+    libssl3t64 libzstd1 openssl openssl-provider-legacy zlib1g \
+ && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
  && python -m pip uninstall --yes --quiet pip \
  && rm -rf /usr/local/lib/python3.13/ensurepip

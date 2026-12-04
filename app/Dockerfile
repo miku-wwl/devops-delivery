@@ -2,9 +2,9 @@
 # Multi-stage build: dependencies are installed in a throwaway "build" stage, the
 # runtime stage only receives the installed packages and the source code.
 
-# Base image pinned by digest (multi-arch index of python:3.13-slim, 2026-11-06).
+# Base image pinned by digest (multi-arch index of python:3.13-slim).
 # Update the tag and digest together, e.g. via Dependabot/Renovate.
-ARG PYTHON_IMAGE=python:3.13-slim@sha256:09a17cad02668ae61ece136b4fd36ac3849e14f670ebedb637ea3e15580525bc
+ARG PYTHON_IMAGE=python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 FROM ${PYTHON_IMAGE} AS build
 WORKDIR /build
@@ -25,11 +25,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/src \
     APP_VERSION=${APP_VERSION} \
     GIT_SHA=${GIT_SHA}
-# Debian security update newer than the pinned base image (2026-11-13): zlib1g CVE-2026-76844 and
-# CVE-2026-85091 (HIGH, fixed in 1:1.3.dfsg+really1.3.1-1+deb13u1). The image gate blocks fixable
-# HIGH findings; drop this step once the pinned python:3.13-slim digest ships the fixed package.
 RUN apt-get update \
- && apt-get install --yes --no-install-recommends --only-upgrade zlib1g \
+ && apt-get install --yes --no-install-recommends --only-upgrade \
+    libssl3t64 libzstd1 openssl openssl-provider-legacy zlib1g \
  && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
  # pip is only needed at build time. Its vendored copies of urllib3, msgpack and

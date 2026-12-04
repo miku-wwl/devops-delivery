@@ -131,6 +131,11 @@ spec:
       labels:
         k8s-app: metrics-server
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - args:
         - --cert-dir=/tmp

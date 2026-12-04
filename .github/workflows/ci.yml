@@ -83,3 +83,57 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs demo-api || true
+
+  storefront:
+    name: Storefront tests and image scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Storefront lint and PostgreSQL, Valkey and NATS regression
+        working-directory: v2/apps/storefront
+        run: docker compose -p storefront-learning-ci -f compose.test.yaml run --rm --build tests
+      - name: Drop only this runner's storefront test services
+        if: always()
+        working-directory: v2/apps/storefront
+        run: docker compose -p storefront-learning-ci -f compose.test.yaml down -v
+      - name: Build the learning image
+        run: docker build -t storefront:ci v2/apps/storefront
+      - name: Install the pinned Trivy scanner
+        run: bash automation/ci/install-trivy.sh
+      - name: Trivy Storefront runtime image
+        run: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 storefront:ci
+
+  platform:
+    name: Representative Helm and IaC validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned chart tools and scanner
+        run: |
+          bash automation/ci/install-gate-tools.sh "$RUNNER_TEMP/learning-bin"
+          echo "$RUNNER_TEMP/learning-bin" >> "$GITHUB_PATH"
+          bash automation/ci/install-trivy.sh
+      - name: Render real Helm values and scan the resulting manifests
+        run: |
+          helm lint delivery/helm/demo-api -f delivery/helm/demo-api/values-dev.yaml -f delivery/helm/demo-api/values-prod.yaml
+          mkdir -p "$RUNNER_TEMP/current-charts"
+          for service_file in v2/gitops/envs/prod/storefront/services/*.yaml; do
+            name="$(basename "$service_file" .yaml)"
+            helm template "$name" v2/gitops/charts/storefront-service -n storefront \
+              -f v2/gitops/envs/prod/storefront/common.yaml -f "$service_file" > "$RUNNER_TEMP/current-charts/$name.yaml"
+          done
+          kubectl kustomize v2/platform/addons/metrics-server > "$RUNNER_TEMP/current-charts/metrics-server.yaml"
+          trivy config --severity HIGH,CRITICAL --exit-code 1 "$RUNNER_TEMP/current-charts"
+      - name: Validate GitLab IaC without opening its backend
+        run: |
+          bash v2/platform/iac/install.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          tofu -chdir=v2/iac/gitlab fmt -check -recursive -diff
+          tofu -chdir=v2/iac/gitlab init -backend=false -input=false -no-color
+          tofu -chdir=v2/iac/gitlab validate -no-color

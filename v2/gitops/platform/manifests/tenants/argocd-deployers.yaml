@@ -2,7 +2,7 @@
 # (AppProject destinationServiceAccounts; argocd-cm application.sync.impersonation.enabled). Without
 # them Argo CD applies everything with its own cluster-wide rights, and a project's boundary is
 # enforced by Argo CD alone (chapter 6). With them Kubernetes RBAC checks every change as well:
-# these Roles allow the kinds the teams' releases consist of - no Secrets, no Pods, no RBAC.
+# Platform GitOps owns the Services. Tenant deployers manage workload resources.
 apiVersion: v1
 kind: ServiceAccount
 metadata: {name: argocd-storefront, namespace: storefront}
@@ -12,7 +12,10 @@ kind: Role
 metadata: {name: argocd-deployer, namespace: storefront}
 rules:
   - apiGroups: [""]
-    resources: [services, serviceaccounts, configmaps]
+    resources: [services]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [serviceaccounts, configmaps]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [apps]
     resources: [deployments]
@@ -45,7 +48,10 @@ kind: Role
 metadata: {name: argocd-deployer, namespace: insight}
 rules:
   - apiGroups: [""]
-    resources: [services, configmaps]
+    resources: [services]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [configmaps]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [apps]
     resources: [deployments]

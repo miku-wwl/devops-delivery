@@ -22,6 +22,10 @@ spec:
     spec:
       serviceAccountName: {{ include "svc.name" . }}
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       # spread over the three [模拟] zones; with two replicas "ScheduleAnyway" keeps a lost zone
       # from blocking a rollout
