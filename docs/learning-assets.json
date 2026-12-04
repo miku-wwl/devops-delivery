@@ -1,0 +1,24 @@
+{
+  "archive": {
+    "tag": "archive/pre-learning-slim-2026-12-05",
+    "source": "30daf6635b02ff69341ae40181fcb9a4eabffd8b"
+  },
+  "markdown": [
+    "README.md",
+    "delivery/gitops/README.md",
+    "docs/HISTORICAL_ARCHIVE.md",
+    "v2/README.md"
+  ],
+  "pdfs": [
+    {
+      "path": "manual/dist/DevOps-Delivery-Observability-Handbook.pdf",
+      "pages": 241,
+      "sha256": "47727aa89a705907712a17aa99f9bb79d4f84549af16fac225a82a19ac83ffd7"
+    },
+    {
+      "path": "v2/manual/dist/Enterprise-Platform-SRE-Handbook-Vol2-Illustrated-Edition.pdf",
+      "pages": 114,
+      "sha256": "24328dba559c48258a1bdf6c5f80a74656acac2b60978953eb8b2ddb910c238e"
+    }
+  ]
+}
