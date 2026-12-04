@@ -1,0 +1,127 @@
+# Platform reconciles the stable Services before tenant workload sync.
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: gateway
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: gateway
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: inventory
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: inventory
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifier
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: notifier
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: notifier
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments
+  namespace: storefront
+  labels:
+    app.kubernetes.io/name: payments
+    app.kubernetes.io/part-of: storefront
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: payments
+    app.kubernetes.io/part-of: storefront
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    appProtocol: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: insight-api
+  namespace: insight
+spec:
+  selector:
+    app: insight-api
+  ports:
+  - port: 8080
+    targetPort: http
+    name: http

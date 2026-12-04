@@ -1,4 +1,4 @@
-# metrics-server v0.9.1, vendored from the official release
+# metrics-server v0.9.1 with a local pod security context patch. Upstream source
 # (https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml,
 #  sha256 3c7f57cdbee0f57fb0259a150e8f6d6cb4f29d72d1aa5dce8803151dd6d4c2a1).
 # Kind kubelets serve self-signed certificates, so metrics-server skips their verification.

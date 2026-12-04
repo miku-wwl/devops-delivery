@@ -4,4 +4,7 @@
 FROM ghcr.io/kyverno/kyverno-cli:v1.19.2 AS kyverno
 FROM alpine/helm:4.3.1
 COPY --from=kyverno /ko-app/kubectl-kyverno /usr/local/bin/kyverno
+RUN addgroup -g 10001 ci && adduser -D -u 10001 -G ci ci
+ENV HOME=/home/ci
+USER 10001:10001
 ENTRYPOINT []
